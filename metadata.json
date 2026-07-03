@@ -1,0 +1,6 @@
+{
+  "name": "Waste Yield Calculator",
+  "description": "เครื่องมือคำนวณสัดส่วนผลผลิตและของเสีย (Yield & Waste) จากกระบวนการผลิตและการกู้คืนวัสดุเหลือใช้ พร้อมระบบบันทึกและเชื่อมโยง Google Sheets",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

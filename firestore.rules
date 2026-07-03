@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud_firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net - Default Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Reusable Helper Functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Entity validation blueprint
+    function isValidCalculationLog(data) {
+      return data.userId == request.auth.uid
+        && data.id is string && data.id.size() <= 128
+        && data.date is string && data.date.size() <= 32
+        && data.processName is string && data.processName.size() <= 256
+        && data.materialType is string && data.materialType.size() <= 128
+        && data.unit is string && data.unit.size() <= 20
+        && data.inputWeight is number && data.inputWeight >= 0
+        && data.productWeight is number && data.productWeight >= 0
+        && data.wasteWeight is number && data.wasteWeight >= 0
+        && data.recoveredWeight is number && data.recoveredWeight >= 0
+        && data.yieldPercent is number && data.yieldPercent >= 0 && data.yieldPercent <= 100
+        && data.wastePercent is number && data.wastePercent >= 0 && data.wastePercent <= 100
+        && data.recoveryPercent is number && data.recoveryPercent >= 0 && data.recoveryPercent <= 100
+        && data.eFactor is number && data.eFactor >= 0
+        && (!data.keys().contains('analysis') || (data.analysis is string && data.analysis.size() <= 50000))
+        && (!data.keys().contains('materialCost') || (data.materialCost is number && data.materialCost >= 0))
+        && (!data.keys().contains('trueCostPerUnit') || (data.trueCostPerUnit is number && data.trueCostPerUnit >= 0))
+        && (!data.keys().contains('spreadsheetSynced') || data.spreadsheetSynced is bool)
+        && (!data.keys().contains('spreadsheetId') || (data.spreadsheetId is string && data.spreadsheetId.size() <= 128))
+        && (!data.keys().contains('sheetUrl') || (data.sheetUrl is string && data.sheetUrl.size() <= 1024));
+    }
+
+    // Rules for calculationLog entity
+    match /users/{userId}/calculations/{calculationId} {
+      allow get: if isOwner(userId) && isValidId(calculationId);
+      
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) 
+        && isValidId(calculationId)
+        && isEmailVerified()
+        && isValidCalculationLog(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(calculationId)
+        && isEmailVerified()
+        && isValidCalculationLog(incoming())
+        // Immutable Checks
+        && incoming().userId == existing().userId
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isOwner(userId) && isValidId(calculationId) && isEmailVerified();
+    }
+  }
+}

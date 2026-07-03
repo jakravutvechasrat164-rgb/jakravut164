@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "calculationLog": {
+      "title": "CalculationLog",
+      "description": "A saved calculation log of material waste, yield, and financial overhead.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The Firebase Auth user ID of the owner."
+        },
+        "id": {
+          "type": "string",
+          "description": "Local ID of the calculation log."
+        },
+        "date": {
+          "type": "string",
+          "description": "Formatted timestamp of when the calculation was made."
+        },
+        "processName": {
+          "type": "string",
+          "description": "Name or title of the process."
+        },
+        "materialType": {
+          "type": "string",
+          "description": "Type of material analyzed."
+        },
+        "inputWeight": {
+          "type": "number",
+          "description": "Weight of the raw material input."
+        },
+        "productWeight": {
+          "type": "number",
+          "description": "Weight of the final product output."
+        },
+        "wasteWeight": {
+          "type": "number",
+          "description": "Weight of the waste output."
+        },
+        "recoveredWeight": {
+          "type": "number",
+          "description": "Weight of the waste recovered."
+        },
+        "yieldPercent": {
+          "type": "number",
+          "description": "Calculated yield percentage."
+        },
+        "wastePercent": {
+          "type": "number",
+          "description": "Calculated waste percentage."
+        },
+        "recoveryPercent": {
+          "type": "number",
+          "description": "Calculated recovery percentage."
+        },
+        "unit": {
+          "type": "string",
+          "description": "The unit of measurement used (kg, g, etc.)."
+        },
+        "eFactor": {
+          "type": "number",
+          "description": "Environmental factor index."
+        },
+        "analysis": {
+          "type": "string",
+          "description": "AI analysis recommendation details."
+        },
+        "materialCost": {
+          "type": "number",
+          "description": "Total material cost in THB."
+        },
+        "trueCostPerUnit": {
+          "type": "number",
+          "description": "True yield cost after waste per unit."
+        },
+        "spreadsheetSynced": {
+          "type": "boolean",
+          "description": "Whether this log has been synced to Google Sheets."
+        },
+        "spreadsheetId": {
+          "type": "string",
+          "description": "Google Spreadsheet ID if synced."
+        },
+        "sheetUrl": {
+          "type": "string",
+          "description": "Google Sheet URL if synced."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "userId",
+        "id",
+        "date",
+        "processName",
+        "materialType",
+        "inputWeight",
+        "productWeight",
+        "wasteWeight",
+        "recoveredWeight",
+        "yieldPercent",
+        "wastePercent",
+        "recoveryPercent",
+        "unit",
+        "eFactor"
+      ]
+    }
+  },
+  "firestore": {
+    "users/{userId}/calculations/{calculationId}": {
+      "schema": "calculationLog",
+      "description": "User specific list of calculation logs."
+    }
+  }
+}
